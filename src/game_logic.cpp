@@ -83,6 +83,21 @@ void GameLogic::display_lvl() const {
         u8g2.print(get_level());
     }
 }
+void GameLogic::display_score() const {
+    u8g2.setDrawColor(1);
+    u8g2.setFont(u8g2_font_logisoso16_tn);
+
+    char buffer[9];
+    snprintf(buffer, sizeof(buffer), "%ld", score_);
+
+    const int width = u8g2.getStrWidth(buffer);
+    const int x_position = Window_width / 2 - width;
+    constexpr int y_position = Window_height - 24;
+
+    u8g2.setCursor(x_position, y_position);
+    u8g2.print(buffer);
+}
+
 void GameLogic::new_figure() {
     figure_ = next_figure_;
     figure_.alive_blocks();
@@ -106,6 +121,7 @@ void GameLogic::can_new_figure(MainControler& main_controler) {
 }
 
 void clear_lane(GameLogic &game) {
+    int cleared_lanes = 0;
     for (int y = 0; y < Game_Window_height; y++) {
         int check = 0;
         for (int x = 0; x < Game_Window_width; x++) {
@@ -114,7 +130,7 @@ void clear_lane(GameLogic &game) {
             }
         }
         if (check == Game_Window_width) {
-            game.cleared_lanes_++;
+            cleared_lanes++;
             for (int y_idx = y; y_idx > 0; y_idx--) {
                 for (int x = 0; x < Game_Window_width; x++) {
                     const bool upper_val = game.window_.check(x, y_idx - 1);
@@ -125,6 +141,19 @@ void clear_lane(GameLogic &game) {
                 game.window_.set(x, 0, false);
             }
         }
+    }
+    game.cleared_lanes_ += cleared_lanes;
+    switch (cleared_lanes) {
+        case 0 : break;
+        case 1 : game.score_ += 40 * (game.get_level() + 1);
+            break;
+        case 2 : game.score_ += 100 * (game.get_level() + 1);
+            break;
+        case 3 : game.score_ += 300 * (game.get_level() + 1);
+            break;
+        case 4 : game.score_ += 1000 * (game.get_level() + 1);
+            break;
+        default : game.score_ = -6720000;
     }
 }
 
@@ -288,6 +317,7 @@ void refresh_window(GameLogic &game) {
     }
     game.display_lvl();
     game.display_next_figure();
+    game.display_score();
     u8g2.sendBuffer();
 }
 
@@ -325,7 +355,6 @@ void MainMenu::display_selected_button() {
         u8g2.setCursor(Window_width / 2 - 12, Window_height / 2);
         u8g2.setFont(u8g2_font_6x13_tf);
         u8g2.println("PLAY");
-
     }
 
     else {
@@ -348,12 +377,17 @@ void MainMenu::press_button(MainControler& controler) {
 }
 
 void MainControler::GameInitialize() {
+    u8g2.clearBuffer();
     state_ = ScreenState::GameScreen;
     game_.new_Game();
+    game_.display_score();
+    u8g2.sendBuffer();
 }
 
 void MainControler::MenuInitialize() {
+    u8g2.clearBuffer();
     state_ = ScreenState::MenuScreen;
     main_menu_.MainFrame();
     main_menu_.play_button();
+    u8g2.sendBuffer();
 }

@@ -70,7 +70,6 @@ void loop() {
 
       game.can_block_fall(current_frame, main_controler);
       current_frame = current_frame + 3;
-
    }
 
    if (main_controler.display_state() == ScreenState::MenuScreen) {

@@ -19,7 +19,7 @@ class MainControler;
 
 class GameLogic {
 public:
-    int score_;
+    long int score_;
     int cleared_lanes_;
     Window window_;
     char types[7] {'I', 'T', 'J', 'L', 'O', 's','z'};
@@ -50,6 +50,7 @@ public:
 
     void display_next_figure();
     void display_lvl() const;
+    void display_score() const;
 
     void new_figure();
     void can_new_figure(MainControler& main_controler);
