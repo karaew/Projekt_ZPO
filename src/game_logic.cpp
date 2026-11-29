@@ -92,7 +92,7 @@ void GameLogic::display_score() const {
 
     const int width = u8g2.getStrWidth(buffer);
     const int x_position = Window_width / 2 - width;
-    constexpr int y_position = Window_height - 24;
+    constexpr int y_position = Window_height - 16;
 
     u8g2.setCursor(x_position, y_position);
     u8g2.print(buffer);
@@ -182,6 +182,7 @@ void GameLogic::can_block_fall(int const time, MainControler& main_controler) {
             }
             clear_lane(*this);
             can_new_figure(main_controler);
+            return;
         }
     }
     refresh_window(*this);
