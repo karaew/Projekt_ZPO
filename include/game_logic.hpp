@@ -42,7 +42,7 @@ public:
 
     int get_level() const;
     void can_block_fall(int time, MainControler& main_controler);
-
+    void can_block_fall_forced();
     bool can_block_move_R();
     bool can_block_move_L();
 

@@ -7,9 +7,10 @@ U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, /* reset=*/ U8X8_PIN_NONE);
 
 
 
-constexpr uint8_t BTN_PIN_R = 4;
-constexpr uint8_t BTN_PIN_L = 2;
-constexpr uint8_t BTN_PIN_Rotate = 3;
+constexpr uint8_t BTN_PIN_R = 5;
+constexpr uint8_t BTN_PIN_L = 3;
+constexpr uint8_t BTN_PIN_Rotate = 2;
+constexpr uint8_t BTN_PIN_Fall = 4;
 
 
 
@@ -23,17 +24,15 @@ void setup() {
 
    u8g2.setDisplayRotation(U8G2_R3); // Obrót o 270 stopni
 
-   randomSeed(2137);
+   randomSeed(2138);
 
    main_controler.MenuInitialize();
 
-   // game = new GameLogic();
-   // game -> new_figure();
-   // draw_frame();
 
    pinMode(BTN_PIN_R, INPUT_PULLUP);
    pinMode(BTN_PIN_L, INPUT_PULLUP);
    pinMode(BTN_PIN_Rotate, INPUT_PULLUP);
+   pinMode(BTN_PIN_Fall, INPUT_PULLUP);
    u8g2.sendBuffer();
 }
 
@@ -44,6 +43,7 @@ void loop() {
       static unsigned long lastPressL = 0;
       static unsigned long lastPressR = 0;
       static unsigned long lastPressRotate = 0;
+      static unsigned long lastPressFall = 0;
 
       if (current_frame > change_time - 5 * game.get_level() + 2) {
          current_frame = 0;
@@ -66,6 +66,9 @@ void loop() {
          game.can_block_rotate();
          refresh_window(game);
          lastPressRotate = millis();
+      }
+      if (digitalRead(BTN_PIN_Fall) == LOW && millis() - lastPressFall > 150) {
+         game.can_block_fall_forced();
       }
 
       game.can_block_fall(current_frame, main_controler);

@@ -188,6 +188,22 @@ void GameLogic::can_block_fall(int const time, MainControler& main_controler) {
     refresh_window(*this);
 }
 
+void GameLogic::can_block_fall_forced() {
+    bool check = true;
+    for (const auto it : figure_.blocks_) {
+        if (it.y_ == 19 || window_.check(it.x_, it.y_ + 1) == true ) {
+            check = false;
+            break;
+        }
+    }
+    if (check) {
+        for (auto &it : figure_.blocks_) {
+            it.fall();
+        }
+        refresh_window(*this);
+    }
+}
+
 
 bool GameLogic::can_block_move_R() {
     bool check = true;
