@@ -91,7 +91,7 @@ void GameLogic::display_score() const {
     snprintf(buffer, sizeof(buffer), "%ld", score_);
 
     const int width = u8g2.getStrWidth(buffer);
-    const int x_position = Window_width / 2 - width;
+    const int x_position = Window_width / 2 - width / 2;
     constexpr int y_position = Window_height - 16;
 
     u8g2.setCursor(x_position, y_position);
