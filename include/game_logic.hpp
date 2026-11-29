@@ -27,6 +27,8 @@ public:
         next_figure_.kill_blocks();
     };
 
+    void new_Game();
+
     static int PixelToBlockX(int pos_x) ;
     static int PixelToBlockY(int pos_y) ;
 
@@ -45,8 +47,13 @@ public:
 
     void display_next_figure();
     void display_lvl() const;
+
     void new_figure();
+    void can_new_figure();
 };
+
+
+
 
 void refresh_window(GameLogic &game);
 void clear_lane(GameLogic &game, int row_y);

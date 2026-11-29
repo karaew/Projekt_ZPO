@@ -4,6 +4,18 @@
 
 #include "../include/game_logic.hpp"
 
+void GameLogic::new_Game() {
+    score_ = 0;
+    cleared_lanes_ = 0;
+    for (int y = 0; y < Game_Window_height; y++) {
+        for (int x = 0; x < Game_Window_width; x++) {
+            window_.set(x, y, false);
+        }
+    }
+    next_figure_ = Figure(types[random(0, 7)]);
+    new_figure();
+}
+
 
 int GameLogic::PixelToBlockX(int const pos_x) {
     const int block_pos_x = pos_x/size_of_Block;
@@ -78,6 +90,20 @@ void GameLogic::new_figure() {
     next_figure_.kill_blocks();
 }
 
+void GameLogic::can_new_figure() {
+    bool check = true;
+    for (const auto &it : next_figure_.blocks_) {
+        if (window_.check(it.x_, it.y_) == true ) {
+            check = false;
+        }
+    }
+    if (check) {
+        new_figure();
+    }
+    if (!check) {
+        new_Game();
+    }
+}
 
 void clear_lane(GameLogic &game) {
     for (int y = 0; y < Game_Window_height; y++) {
@@ -126,7 +152,7 @@ void GameLogic::can_block_fall(int const time) {
                 set_Pixels_from_Block(it);
             }
             clear_lane(*this);
-            new_figure();
+            can_new_figure();
         }
     }
     refresh_window(*this);

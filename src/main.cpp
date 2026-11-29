@@ -11,7 +11,10 @@ constexpr uint8_t BTN_PIN_R = 4;
 constexpr uint8_t BTN_PIN_L = 2;
 constexpr uint8_t BTN_PIN_Rotate = 3;
 
+
+
 GameLogic* game = nullptr;
+
 
 void setup() {
    Serial.begin(9600);
@@ -33,32 +36,30 @@ void setup() {
 int current_frame = 0;
 
 void loop() {
+
+   static unsigned long lastPressL = 0;
+   static unsigned long lastPressR = 0;
+   static unsigned long lastPressRotate = 0;
+
    if (current_frame > change_time - 5 * game->get_level() + 2) {
       current_frame = 0;
    }
-   // char odebranyZnak = 0;
-   // if (Serial.available() > 0) {
-   //    odebranyZnak = Serial.read(); // Odczytaj jeden znak
-   // }
 
-   if (digitalRead(BTN_PIN_R) == LOW) {
+
+   //wartosc 250 milisekundy zanim przycisk odbierze kolejne wcisniecie
+   if (digitalRead(BTN_PIN_R) == LOW && millis() - lastPressR > 500) {
       game -> can_block_move_R();
       refresh_window(*game);
    }
-   if (digitalRead(BTN_PIN_L) == LOW) {
+   if (digitalRead(BTN_PIN_L) == LOW && millis() - lastPressL > 500) {
       game -> can_block_move_L();
       refresh_window(*game);
    }
 
-   if (digitalRead(BTN_PIN_Rotate) == LOW) {
+   if (digitalRead(BTN_PIN_Rotate) == LOW && millis() - lastPressRotate > 500) {
       game -> can_block_rotate();
       refresh_window(*game);
    }
-   // if (odebranyZnak == '2') {
-   //    digitalWrite(BTN_PIN_Fall, HIGH);
-   //    game.can_block_fall(change_time);
-   //    digitalWrite(BTN_PIN_Fall, LOW);
-   // }
 
    game -> can_block_fall(current_frame);
    current_frame = current_frame + 3;
