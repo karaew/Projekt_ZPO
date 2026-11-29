@@ -17,12 +17,13 @@ extern U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2;
 class GameLogic {
 public:
     int score_;
+    int cleared_lanes_;
     Window window_;
     char types[7] {'I', 'T', 'J', 'L', 'O', 's','z'};
     Figure figure_;
     Figure next_figure_;
 
-    GameLogic() : score_(0), figure_(types[random(0,7)]), next_figure_(types[random(0,7)]) {
+    GameLogic() : score_(0), cleared_lanes_(0),figure_(types[random(0,7)]), next_figure_(types[random(0,7)]) {
         next_figure_.kill_blocks();
     };
 
@@ -34,6 +35,7 @@ public:
 
     void set_Pixels_from_Block(const Block &block);
 
+    int get_level() const;
     void can_block_fall(int time);
 
     bool can_block_move_R();
@@ -42,6 +44,7 @@ public:
     void can_block_rotate();
 
     void display_next_figure();
+    void display_lvl() const;
     void new_figure();
 };
 

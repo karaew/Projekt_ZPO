@@ -7,7 +7,7 @@
 
 #define size_of_Block 16 // z ilu pikseli sklada sie block
 #define size_of_Block_side 4
-#define change_time 3
+#define change_time 48
 
 class Block {
 public:

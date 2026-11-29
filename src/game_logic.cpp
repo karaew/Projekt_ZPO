@@ -42,7 +42,7 @@ void GameLogic::set_Pixels_from_Block(const Block &block) {
 void GameLogic::display_next_figure() {
     for (const auto &it : next_figure_.blocks_) {
         const int pos_x = GameLogic::Block_To_PixelX(it.x_, 0) + 31;
-        const int pos_y = GameLogic::Block_To_PixelY(it.y_, 0) + 32;
+        const int pos_y = GameLogic::Block_To_PixelY(it.y_, 0) + 24;
         // dodawanie do zmiennych pos_x, pos_y w celu ustawienia pozycji pokazywania sie nastepnych figur
         u8g2.setDrawColor(1);
         u8g2.drawBox(pos_x, pos_y, size_of_Block_side, size_of_Block_side);
@@ -52,10 +52,25 @@ void GameLogic::display_next_figure() {
     //wysiwetlenie napisu NEXT
     u8g2.setFont(u8g2_font_5x7_tf);
     u8g2.setDrawColor(1);
-    u8g2.setCursor(45, 24);
+    u8g2.setCursor(45, 16);
     u8g2.print("NEXT");
 }
 
+void GameLogic::display_lvl() const {
+    u8g2.setFont(u8g2_font_5x7_tf);
+    u8g2.setDrawColor(1);
+    u8g2.setCursor(47, 52);
+    u8g2.print("LVL");
+    u8g2.setFont(u8g2_font_logisoso16_tn);
+    if (get_level() < 10){
+        u8g2.setCursor(49, 72);
+        u8g2.print(get_level());
+    }
+    else {
+        u8g2.setCursor(43, 72);
+        u8g2.print(get_level());
+    }
+}
 void GameLogic::new_figure() {
     figure_ = next_figure_;
     figure_.alive_blocks();
@@ -73,6 +88,7 @@ void clear_lane(GameLogic &game) {
             }
         }
         if (check == Game_Window_width) {
+            game.cleared_lanes_++;
             for (int y_idx = y; y_idx > 0; y_idx--) {
                 for (int x = 0; x < Game_Window_width; x++) {
                     const bool upper_val = game.window_.check(x, y_idx - 1);
@@ -86,8 +102,12 @@ void clear_lane(GameLogic &game) {
     }
 }
 
+int GameLogic::get_level() const {
+    return cleared_lanes_ / 10;
+}
+
 void GameLogic::can_block_fall(int const time) {
-    if (time == change_time) {
+    if (time >= change_time - 5 * get_level() || change_time - 5 * get_level() <= 0) {
         bool check = true;
         for (const auto it : figure_.blocks_) {
             if (it.y_ == 19 || window_.check(it.x_, it.y_ + 1) == true ) {
@@ -213,7 +233,6 @@ void draw_frame() {
 
     u8g2.setDrawColor(1);
     u8g2.drawBox(0, Game_Window_height * size_of_Block_side,Window_width,size_of_Block_side);
-
     // rysowanie lini dzielacej pionowo ekran OLED
 }
 
@@ -241,6 +260,7 @@ void refresh_window(GameLogic &game) {
                 size_of_Block_side - 2, size_of_Block_side - 2);
         }
     }
+    game.display_lvl();
     game.display_next_figure();
     u8g2.sendBuffer();
 }

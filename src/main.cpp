@@ -6,6 +6,7 @@
 U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, /* reset=*/ U8X8_PIN_NONE);
 
 
+
 constexpr uint8_t BTN_PIN_R = 4;
 constexpr uint8_t BTN_PIN_L = 2;
 constexpr uint8_t BTN_PIN_Rotate = 3;
@@ -18,7 +19,7 @@ void setup() {
 
    u8g2.setDisplayRotation(U8G2_R3); // Obrót o 270 stopni
 
-   randomSeed(2475123);
+   randomSeed(2137);
    game = new GameLogic();
    game -> new_figure();
    draw_frame();
@@ -32,7 +33,7 @@ void setup() {
 int current_frame = 0;
 
 void loop() {
-   if (current_frame > change_time) {
+   if (current_frame > change_time - 5 * game->get_level() + 2) {
       current_frame = 0;
    }
    // char odebranyZnak = 0;
@@ -60,6 +61,6 @@ void loop() {
    // }
 
    game -> can_block_fall(current_frame);
-   current_frame ++;
-   delay(50);
+   current_frame = current_frame + 3;
+
 }
