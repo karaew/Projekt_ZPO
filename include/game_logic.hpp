@@ -14,6 +14,9 @@
 
 extern U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2;
 
+
+class MainControler;
+
 class GameLogic {
 public:
     int score_;
@@ -38,7 +41,7 @@ public:
     void set_Pixels_from_Block(const Block &block);
 
     int get_level() const;
-    void can_block_fall(int time);
+    void can_block_fall(int time, MainControler& main_controler);
 
     bool can_block_move_R();
     bool can_block_move_L();
@@ -49,15 +52,42 @@ public:
     void display_lvl() const;
 
     void new_figure();
-    void can_new_figure();
+    void can_new_figure(MainControler& main_controler);
 };
-
-
-
 
 void refresh_window(GameLogic &game);
 void clear_lane(GameLogic &game, int row_y);
 
 void draw_frame();
+
+enum class ScreenState{
+    MenuScreen,
+    GameScreen
+};
+
+
+class MainMenu {
+    int selection = 0;
+public:
+    void MainFrame();
+    void play_button();
+
+    void change_button() {selection++;};
+    void display_selected_button();
+    void press_button(MainControler& controler);
+};
+
+class MainControler {
+    GameLogic &game_;
+    MainMenu &main_menu_;
+    ScreenState state_ = ScreenState::MenuScreen;
+
+    public:
+    MainControler(GameLogic &game, MainMenu &main_menu) : game_(game), main_menu_(main_menu) {};
+    void GameInitialize();
+    void MenuInitialize();
+    ScreenState display_state() const {if (state_ == ScreenState::MenuScreen) {return ScreenState::MenuScreen;} else {return ScreenState::GameScreen;};}
+};
+
 
 #endif //APLIKACJA_TETRIS_GAME_LOGIC_HPP

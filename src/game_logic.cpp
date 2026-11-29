@@ -53,7 +53,7 @@ void GameLogic::set_Pixels_from_Block(const Block &block) {
 
 void GameLogic::display_next_figure() {
     for (const auto &it : next_figure_.blocks_) {
-        const int pos_x = GameLogic::Block_To_PixelX(it.x_, 0) + 31;
+        const int pos_x = GameLogic::Block_To_PixelX(it.x_, 0) + 35;
         const int pos_y = GameLogic::Block_To_PixelY(it.y_, 0) + 24;
         // dodawanie do zmiennych pos_x, pos_y w celu ustawienia pozycji pokazywania sie nastepnych figur
         u8g2.setDrawColor(1);
@@ -90,7 +90,7 @@ void GameLogic::new_figure() {
     next_figure_.kill_blocks();
 }
 
-void GameLogic::can_new_figure() {
+void GameLogic::can_new_figure(MainControler& main_controler) {
     bool check = true;
     for (const auto &it : next_figure_.blocks_) {
         if (window_.check(it.x_, it.y_) == true ) {
@@ -101,7 +101,7 @@ void GameLogic::can_new_figure() {
         new_figure();
     }
     if (!check) {
-        new_Game();
+        main_controler.MenuInitialize();
     }
 }
 
@@ -132,7 +132,7 @@ int GameLogic::get_level() const {
     return cleared_lanes_ / 10;
 }
 
-void GameLogic::can_block_fall(int const time) {
+void GameLogic::can_block_fall(int const time, MainControler& main_controler) {
     if (time >= change_time - 5 * get_level() || change_time - 5 * get_level() <= 0) {
         bool check = true;
         for (const auto it : figure_.blocks_) {
@@ -152,7 +152,7 @@ void GameLogic::can_block_fall(int const time) {
                 set_Pixels_from_Block(it);
             }
             clear_lane(*this);
-            can_new_figure();
+            can_new_figure(main_controler);
         }
     }
     refresh_window(*this);
@@ -291,3 +291,69 @@ void refresh_window(GameLogic &game) {
     u8g2.sendBuffer();
 }
 
+
+void MainMenu::MainFrame() {
+    u8g2.setDrawColor(1);
+    u8g2.drawBox(0, 0, Window_width, Window_height);
+    u8g2.setDrawColor(0);
+    u8g2.drawBox(size_of_Block_side, size_of_Block_side, Window_width - 2 * size_of_Block_side, Window_height - 2 * size_of_Block_side);
+    u8g2.setDrawColor(1);
+    u8g2.setCursor(Window_width / 2 - 24, 30);
+    u8g2.setFont(u8g2_font_8x13B_mf);
+    u8g2.println("TETRIS");
+}
+
+
+void MainMenu::play_button() {
+    u8g2.setDrawColor(1);
+    u8g2.drawBox(Window_width / 2 - 24, Window_height / 2 - 16, 48, 24);
+    u8g2.setDrawColor(0);
+    u8g2.drawBox(Window_width / 2 - 21, Window_height / 2 - 13, 42, 18);
+    u8g2.setDrawColor(1);
+    u8g2.setCursor(Window_width / 2 - 12, Window_height / 2);
+    u8g2.setFont(u8g2_font_6x13_tf);
+    u8g2.println("PLAY");
+}
+
+void MainMenu::display_selected_button() {
+    if (selection % 2 == 0) {
+        u8g2.setDrawColor(0);
+        u8g2.drawBox(Window_width / 2 - 24, Window_height / 2 - 16, 48, 24);
+        u8g2.setDrawColor(1);
+        u8g2.drawBox(Window_width / 2 - 21, Window_height / 2 - 13, 42, 18);
+        u8g2.setDrawColor(0);
+        u8g2.setCursor(Window_width / 2 - 12, Window_height / 2);
+        u8g2.setFont(u8g2_font_6x13_tf);
+        u8g2.println("PLAY");
+
+    }
+
+    else {
+        u8g2.setDrawColor(1);
+        u8g2.drawBox(Window_width / 2 - 24, Window_height / 2 - 16, 48, 24);
+        u8g2.setDrawColor(0);
+        u8g2.drawBox(Window_width / 2 - 21, Window_height / 2 - 13, 42, 18);
+        u8g2.setDrawColor(1);
+        u8g2.setCursor(Window_width / 2 - 12, Window_height / 2);
+        u8g2.setFont(u8g2_font_6x13_tf);
+        u8g2.println("PLAY");
+    }
+    u8g2.sendBuffer();
+}
+
+void MainMenu::press_button(MainControler& controler) {
+    if (selection % 2 == 0) {
+        controler.GameInitialize();
+    }
+}
+
+void MainControler::GameInitialize() {
+    state_ = ScreenState::GameScreen;
+    game_.new_Game();
+}
+
+void MainControler::MenuInitialize() {
+    state_ = ScreenState::MenuScreen;
+    main_menu_.MainFrame();
+    main_menu_.play_button();
+}
