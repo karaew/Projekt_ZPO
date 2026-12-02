@@ -9,6 +9,7 @@ set(SOURCE_FILES
         src/grid.cpp
         src/game_logic.cpp
         src/block.cpp
+        src/screen.cpp
 )
 
 add_executable(${PROJECT_ID}

@@ -10,7 +10,9 @@ constexpr uint8_t BTN_PIN_R = 4;
 constexpr uint8_t BTN_PIN_L = 2;
 constexpr uint8_t BTN_PIN_Rotate = 3;
 
+GameState* state = nullptr;
 GameLogic* game = nullptr;
+GameRender* render = nullptr;
 
 void setup() {
    Serial.begin(9600);
@@ -19,7 +21,9 @@ void setup() {
    u8g2.setDisplayRotation(U8G2_R3); // Obrót o 270 stopni
 
    randomSeed(2475123);
-   game = new GameLogic();
+   state = new GameState();
+   game = new GameLogic(*state);
+   render = new GameRender(u8g2);
    game -> new_figure();
    draw_frame();
 
@@ -32,7 +36,7 @@ void setup() {
 int current_frame = 0;
 
 void loop() {
-   if (current_frame > change_time) {
+   if (current_frame > change_time + 20) {
       current_frame = 0;
    }
    // char odebranyZnak = 0;
@@ -42,16 +46,16 @@ void loop() {
 
    if (digitalRead(BTN_PIN_R) == LOW) {
       game -> can_block_move_R();
-      refresh_window(*game);
+      render -> refresh_window(*state);
    }
    if (digitalRead(BTN_PIN_L) == LOW) {
       game -> can_block_move_L();
-      refresh_window(*game);
+      render -> refresh_window(*state);
    }
 
    if (digitalRead(BTN_PIN_Rotate) == LOW) {
       game -> can_block_rotate();
-      refresh_window(*game);
+      render -> refresh_window(*state);
    }
    // if (odebranyZnak == '2') {
    //    digitalWrite(BTN_PIN_Fall, HIGH);
@@ -60,6 +64,6 @@ void loop() {
    // }
 
    game -> can_block_fall(current_frame);
+   render -> refresh_window(*state);
    current_frame ++;
-   delay(50);
 }
